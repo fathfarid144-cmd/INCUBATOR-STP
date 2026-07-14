@@ -198,6 +198,117 @@ function CtaCarousel({ onDaftar }: { onDaftar: () => void }) {
   );
 }
 
+const ALL_PRODUCTS = [
+  {
+    image: "https://images.unsplash.com/photo-1761515315375-1315503bb3ce?w=800&h=600&fit=crop",
+    name: "Batik Sekar Jagad",
+    tenantName: "Nama UMKM",
+    tenantType: "UMKM",
+    bidangUsaha: "Fashion",
+    description: "Batik tulis dan cap khas Solo dengan motif Sekar Jagad menggunakan pewarna alami ramah lingkungan.",
+    location: "Surakarta",
+  },
+  {
+    image: image_OIP,
+    name: "Serabi Notosuman Barokah",
+    tenantName: "Wedang Barokah",
+    tenantType: "UMKM",
+    bidangUsaha: "Kuliner",
+    description: "Serabi dan jajanan tradisional khas Solo dengan resep turun-temurun, tersedia dalam berbagai varian rasa modern.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1624588057318-5f1b2eb81012?w=800&h=600&fit=crop",
+    name: "Kerajinan Perak Laweyan",
+    tenantName: "Nama UMKM",
+    tenantType: "UMKM",
+    bidangUsaha: "Kerajinan",
+    description: "Perhiasan dan aksesoris perak handmade dari pengrajin Kampung Batik Laweyan dengan teknik ukir tradisional.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1688962475803-010f5b756e5a?w=800&h=600&fit=crop",
+    name: "Kedai Mondi",
+    tenantName: "Kedai Mondi",
+    tenantType: "UMKM",
+    bidangUsaha: "Kuliner",
+    description: "Kedai kopi dan minuman tradisional dengan konsep heritage, menyajikan wedang uwuh dan minuman herbal khas Solo.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1741176505800-caaa3a52631a?w=800&h=600&fit=crop",
+    name: "Konveksi Batik Nusantara",
+    tenantName: "Nama UMKM",
+    tenantType: "UMKM",
+    bidangUsaha: "Fashion",
+    description: "Produksi seragam batik dan pakaian tradisional untuk institusi, korporasi, dan acara budaya.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1590695443280-ea42f641b98e?w=800&h=600&fit=crop",
+    name: "Bakpia Solo Craft",
+    tenantName: "Nama UMKM",
+    tenantType: "UMKM",
+    bidangUsaha: "Kuliner",
+    description: "Oleh-oleh khas Solo berupa bakpia, jenang, dan camilan tradisional berbahan baku lokal pilihan.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=800&h=600&fit=crop",
+    name: "CloudBisnis",
+    tenantName: "CloudBisnis",
+    tenantType: "Startup",
+    bidangUsaha: "Teknologi Digital",
+    description: "Platform SaaS untuk digitalisasi UMKM yang menyediakan sistem kasir (POS), manajemen inventori, pembukuan, serta analitik penjualan secara real-time.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1623076189461-f7706b741c04?w=800&h=600&fit=crop",
+    name: "EduNexa",
+    tenantName: "EduNexa",
+    tenantType: "Startup",
+    bidangUsaha: "Teknologi Digital",
+    description: "Platform pembelajaran digital yang membantu sekolah, lembaga pelatihan, dan perusahaan mengelola kelas online, ujian, sertifikasi, serta monitoring perkembangan peserta.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=600&fit=crop",
+    name: "Solo Creative Services",
+    tenantName: "Solo Creative Services",
+    tenantType: "Startup",
+    bidangUsaha: "Jasa",
+    description: "Jasa desain branding, produksi konten digital, dan strategi pemasaran khusus untuk UMKM dan startup lokal.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1631396326646-c06a935ff3a6?w=800&h=600&fit=crop",
+    name: "Kerajinan Kayu Bengawan",
+    tenantName: "Nama UMKM",
+    tenantType: "UMKM",
+    bidangUsaha: "Kerajinan",
+    description: "Furnitur dan dekorasi rumah dari kayu jati dan mahoni pilihan dengan sentuhan desain kontemporer khas Solo.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=800&h=600&fit=crop",
+    name: "Koncone Nganti",
+    tenantName: "Koncone Nganti",
+    tenantType: "UMKM",
+    bidangUsaha: "Jasa",
+    description: "Jasa event organizer dan dekorasi pernikahan adat Jawa dengan pendekatan modern dan terjangkau.",
+    location: "Surakarta",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1674027392887-751d6396b710?w=800&h=600&fit=crop",
+    name: "Nama Startup",
+    tenantName: "Nama Startup",
+    tenantType: "Startup",
+    bidangUsaha: "Teknologi Digital",
+    description: "Platform e-commerce produk kerajinan lokal Solo yang menghubungkan pengrajin dengan pembeli nasional dan global.",
+    location: "Surakarta",
+  },
+];
+
 const MOCK_ADMINS = [
   { email: 'adminibt@gmail.com', password: 'ibtkeren26', name: 'Administrator IBT' },
 ];
@@ -253,6 +364,18 @@ export default function App() {
   const [adminFilter, setAdminFilter] = useState('Semua');
   const [registrations, setRegistrations] = useState<any[]>([]);
   const { scrollYProgress } = useScroll();
+
+  const handleTenantLogoClick = (tenantName: string, fallbackUrl: string) => {
+    const foundProduct = ALL_PRODUCTS.find(p => p.tenantName === tenantName);
+    if (foundProduct) {
+      setSelectedProduct({
+        ...foundProduct,
+        website: fallbackUrl // Fallback for the website button inside the modal
+      });
+    } else {
+      window.open(fallbackUrl, '_blank');
+    }
+  };
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
     setToast({ show: true, message, type });
@@ -2455,8 +2578,8 @@ export default function App() {
               className="bg-white rounded-3xl overflow-hidden max-w-3xl w-full max-h-[90vh] overflow-y-auto"
             >
               <div className="relative h-64">
-                <img
-                  src={image_OIP}
+                 <img
+                  src={selectedProduct.image || image_OIP}
                   alt={selectedProduct.name}
                   className="w-full h-full object-cover"
                 />
@@ -2468,10 +2591,10 @@ export default function App() {
                 </button>
                 <div className="absolute bottom-4 left-4 flex gap-2">
                   <span className="px-3 py-1 bg-[#0066cc] text-white rounded-full text-xs font-bold">
-                    {selectedProduct.category}
+                    {selectedProduct.category || selectedProduct.bidangUsaha}
                   </span>
                   <span className="px-3 py-1 bg-[#10b981] text-white rounded-full text-xs font-bold">
-                    {selectedProduct.metrics}
+                    {selectedProduct.metrics || selectedProduct.tenantType}
                   </span>
                 </div>
               </div>
@@ -2973,15 +3096,13 @@ export default function App() {
 
               <div className="flex flex-wrap justify-center gap-8 mb-10 max-w-3xl mx-auto">
                 {[
-                  { logo: logoKedaiMondi, alt: "Kedai Mondi", websiteUrl: "https://solotechnopark.id/tenant/kedai-mondi" },
-                  { logo: logoKonconeNganti, alt: "Koncone Nganti", websiteUrl: "https://solotechnopark.id/tenant/koncone-nganti" },
-                  { logo: logoWedangBarokah, alt: "Wedang Empon-Empon Barokah", websiteUrl: "https://solotechnopark.id/tenant/wedang-barokah" }
+                  { logo: logoKedaiMondi, alt: "Kedai Mondi", tenantName: "Kedai Mondi", websiteUrl: "https://solotechnopark.id/tenant/kedai-mondi" },
+                  { logo: logoKonconeNganti, alt: "Koncone Nganti", tenantName: "Koncone Nganti", websiteUrl: "https://solotechnopark.id/tenant/koncone-nganti" },
+                  { logo: logoWedangBarokah, alt: "Wedang Empon-Empon Barokah", tenantName: "Wedang Barokah", websiteUrl: "https://solotechnopark.id/tenant/wedang-barokah" }
                 ].map((tenant, index) => (
-                  <motion.a
+                  <motion.div
                     key={index}
-                    href={tenant.websiteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    onClick={() => handleTenantLogoClick(tenant.tenantName, tenant.websiteUrl)}
                     initial={{ opacity: 0, scale: 0.8 }}
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
@@ -2992,7 +3113,7 @@ export default function App() {
                     <div className="w-40 h-40 flex items-center justify-center">
                       <img src={tenant.logo} alt={tenant.alt} className="max-w-full max-h-full object-contain" />
                     </div>
-                  </motion.a>
+                  </motion.div>
                 ))}
               </div>
 
@@ -3082,116 +3203,7 @@ export default function App() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {(() => {
-              const allProducts = [
-                {
-                  image: "https://images.unsplash.com/photo-1761515315375-1315503bb3ce?w=800&h=600&fit=crop",
-                  name: "Batik Sekar Jagad",
-                  tenantName: "Nama UMKM",
-                  tenantType: "UMKM",
-                  bidangUsaha: "Fashion",
-                  description: "Batik tulis dan cap khas Solo dengan motif Sekar Jagad menggunakan pewarna alami ramah lingkungan.",
-                  location: "Surakarta",
-                },
-                {
-                  image: image_OIP,
-                  name: "Serabi Notosuman Barokah",
-                  tenantName: "Wedang Barokah",
-                  tenantType: "UMKM",
-                  bidangUsaha: "Kuliner",
-                  description: "Serabi dan jajanan tradisional khas Solo dengan resep turun-temurun, tersedia dalam berbagai varian rasa modern.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1624588057318-5f1b2eb81012?w=800&h=600&fit=crop",
-                  name: "Kerajinan Perak Laweyan",
-                  tenantName: "Nama UMKM",
-                  tenantType: "UMKM",
-                  bidangUsaha: "Kerajinan",
-                  description: "Perhiasan dan aksesoris perak handmade dari pengrajin Kampung Batik Laweyan dengan teknik ukir tradisional.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1688962475803-010f5b756e5a?w=800&h=600&fit=crop",
-                  name: "Kedai Mondi",
-                  tenantName: "Kedai Mondi",
-                  tenantType: "UMKM",
-                  bidangUsaha: "Kuliner",
-                  description: "Kedai kopi dan minuman tradisional dengan konsep heritage, menyajikan wedang uwuh dan minuman herbal khas Solo.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1741176505800-caaa3a52631a?w=800&h=600&fit=crop",
-                  name: "Konveksi Batik Nusantara",
-                  tenantName: "Nama UMKM",
-                  tenantType: "UMKM",
-                  bidangUsaha: "Fashion",
-                  description: "Produksi seragam batik dan pakaian tradisional untuk institusi, korporasi, dan acara budaya.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1590695443280-ea42f641b98e?w=800&h=600&fit=crop",
-                  name: "Bakpia Solo Craft",
-                  tenantName: "Nama UMKM",
-                  tenantType: "UMKM",
-                  bidangUsaha: "Kuliner",
-                  description: "Oleh-oleh khas Solo berupa bakpia, jenang, dan camilan tradisional berbahan baku lokal pilihan.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=800&h=600&fit=crop",
-                  name: "CloudBisnis",
-                  tenantName: "CloudBisnis",
-                  tenantType: "Startup",
-                  bidangUsaha: "Teknologi Digital",
-                  description: "Platform SaaS untuk digitalisasi UMKM yang menyediakan sistem kasir (POS), manajemen inventori, pembukuan, serta analitik penjualan secara real-time.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1623076189461-f7706b741c04?w=800&h=600&fit=crop",
-                  name: "EduNexa",
-                  tenantName: "EduNexa",
-                  tenantType: "Startup",
-                  bidangUsaha: "Teknologi Digital",
-                  description: "Platform pembelajaran digital yang membantu sekolah, lembaga pelatihan, dan perusahaan mengelola kelas online, ujian, sertifikasi, serta monitoring perkembangan peserta.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=600&fit=crop",
-                  name: "Solo Creative Services",
-                  tenantName: "Solo Creative Services",
-                  tenantType: "Startup",
-                  bidangUsaha: "Jasa",
-                  description: "Jasa desain branding, produksi konten digital, dan strategi pemasaran khusus untuk UMKM dan startup lokal.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1631396326646-c06a935ff3a6?w=800&h=600&fit=crop",
-                  name: "Kerajinan Kayu Bengawan",
-                  tenantName: "Nama UMKM",
-                  tenantType: "UMKM",
-                  bidangUsaha: "Kerajinan",
-                  description: "Furnitur dan dekorasi rumah dari kayu jati dan mahoni pilihan dengan sentuhan desain kontemporer khas Solo.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=800&h=600&fit=crop",
-                  name: "Koncone Nganti",
-                  tenantName: "Koncone Nganti",
-                  tenantType: "UMKM",
-                  bidangUsaha: "Jasa",
-                  description: "Jasa event organizer dan dekorasi pernikahan adat Jawa dengan pendekatan modern dan terjangkau.",
-                  location: "Surakarta",
-                },
-                {
-                  image: "https://images.unsplash.com/photo-1674027392887-751d6396b710?w=800&h=600&fit=crop",
-                  name: "Nama Startup",
-                  tenantName: "Nama Startup",
-                  tenantType: "Startup",
-                  bidangUsaha: "Teknologi Digital",
-                  description: "Platform e-commerce produk kerajinan lokal Solo yang menghubungkan pengrajin dengan pembeli nasional dan global.",
-                  location: "Surakarta",
-                },
-              ];
+              const allProducts = ALL_PRODUCTS;
 
               const filteredProducts = allProducts.filter((p) => {
                 const q = productSearchQuery.toLowerCase();
