@@ -290,12 +290,12 @@ const ALL_PRODUCTS = [
     location: "Surakarta",
   },
   {
-    image: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=800&h=600&fit=crop",
-    name: "Koncone Nganti",
-    tenantName: "Koncone Nganti",
+    image: "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?w=800&h=600&fit=crop",
+    name: "Koncone Ngemil",
+    tenantName: "Koncone Ngemil",
     tenantType: "UMKM",
-    bidangUsaha: "Jasa",
-    description: "Jasa event organizer dan dekorasi pernikahan adat Jawa dengan pendekatan modern dan terjangkau.",
+    bidangUsaha: "Kuliner",
+    description: "Spesialis snack emping melinjo khas Indonesia. Terbuat dari biji melinjo pilihan, 100% asli tanpa campuran, diolah dengan bumbu rempah pilihan. Tersedia dalam 4 varian rasa: pedas manis, manis, asin, dan tawar. Tersertifikasi P-IRT & Halal MUI.",
     location: "Surakarta",
   },
   {
@@ -3097,7 +3097,7 @@ export default function App() {
               <div className="flex flex-wrap justify-center gap-8 mb-10 max-w-3xl mx-auto">
                 {[
                   { logo: logoKedaiMondi, alt: "Kedai Mondi", tenantName: "Kedai Mondi", websiteUrl: "https://solotechnopark.id/tenant/kedai-mondi" },
-                  { logo: logoKonconeNganti, alt: "Koncone Nganti", tenantName: "Koncone Nganti", websiteUrl: "https://solotechnopark.id/tenant/koncone-nganti" },
+                  { logo: logoKonconeNganti, alt: "Koncone Ngemil", tenantName: "Koncone Ngemil", websiteUrl: "https://konconengemil.com/" },
                   { logo: logoWedangBarokah, alt: "Wedang Empon-Empon Barokah", tenantName: "Wedang Barokah", websiteUrl: "https://solotechnopark.id/tenant/wedang-barokah" }
                 ].map((tenant, index) => (
                   <motion.div
