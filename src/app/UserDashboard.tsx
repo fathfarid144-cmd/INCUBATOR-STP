@@ -8,13 +8,14 @@ import logoSoloTechno from '@/assets/logos/logo_ibt.png';
 
 type ToastState = { show: boolean; message: string; type: 'success' | 'error' | 'info' };
 type DeleteConfirmState = { show: boolean; id: string | null; label: string };
-type ProfileForm = { [key: string]: string | boolean };
+import { ProfileForm } from '@/types/profileForm';
+import React from 'react';
 
 interface UserDashboardProps {
   dashboardTab: string;
   setDashboardTab: (tab: string) => void;
   profileForm: ProfileForm;
-  setProfileForm: (updater: (prev: ProfileForm) => ProfileForm) => void;
+  setProfileForm: React.Dispatch<React.SetStateAction<ProfileForm>>;
   userData: any;
   setCurrentView: (v: any) => void;
   showSaveSuccess: boolean;
@@ -36,6 +37,9 @@ interface UserDashboardProps {
   registrations: any[];
   setRegistrations: (v: any) => void;
 }
+
+// Duplicate UserDashboardProps block removed – using earlier definition
+
 
 const EMPTY_PROFILE: ProfileForm = {
   fullName: '', email: '', whatsapp: '', userType: '', gender: '', birthDate: '',
@@ -371,15 +375,15 @@ export default function UserDashboard({
               </h3>
               <div className="grid sm:grid-cols-2 gap-4">
                 {[
-                  { key: 'logoUploaded', label: 'Logo Usaha', required: true },
-                  { key: 'proposalUploaded', label: 'Proposal Bisnis', required: true },
-                  { key: 'pitchDeckUploaded', label: 'Pitch Deck', required: true },
-                  { key: 'nibUploaded', label: 'NIB (Nomor Induk Berusaha)', required: false },
-                  { key: 'npwpUploaded', label: 'NPWP', required: false },
-                ].map((doc) => {
-                  const uploaded = profileForm[doc.key] as boolean;
+  { key: 'logoUploaded' as keyof ProfileForm, label: 'Logo Usaha', required: true },
+  { key: 'proposalUploaded' as keyof ProfileForm, label: 'Proposal Bisnis', required: true },
+  { key: 'pitchDeckUploaded' as keyof ProfileForm, label: 'Pitch Deck', required: true },
+  { key: 'nibUploaded' as keyof ProfileForm, label: 'NIB (Nomor Induk Berusaha)', required: false },
+  { key: 'npwpUploaded' as keyof ProfileForm, label: 'NPWP', required: false },
+].map((doc) => {
+                  const uploaded = profileForm[doc.key as keyof ProfileForm] as boolean;
                   return (
-                    <label key={doc.key} className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all ${uploaded ? 'bg-green-50 border-green-200' : 'bg-[#f8fafc] border-[#e2e8f0] hover:border-[#0066cc]/30'}`}>
+                    <motion.label key={doc.key} className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all ${uploaded ? 'bg-green-50 border-green-200' : 'bg-[#f8fafc] border-[#e2e8f0] hover:border-[#0066cc]/30'}`} whileHover={{ scale: 1.02 }}>
                       <input type="file" className="hidden" onChange={() => setProfileForm(p => ({...p, [doc.key]: true}))}/>
                       <div className="flex items-center gap-3">
                         {uploaded ? <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0"/> : <div className="w-5 h-5 rounded-full border-2 border-[#f97316] flex items-center justify-center flex-shrink-0"><div className="w-2 h-2 rounded-full bg-[#f97316]"/></div>}
@@ -389,7 +393,7 @@ export default function UserDashboard({
                         </div>
                       </div>
                       <span className={`text-xs font-semibold px-2 py-1 rounded-full ${uploaded ? 'bg-green-100 text-green-700' : 'bg-[#fff7ed] text-[#f97316]'}`}>{uploaded ? '✓' : 'Upload'}</span>
-                    </label>
+                    </motion.label>
                   );
                 })}
               </div>
