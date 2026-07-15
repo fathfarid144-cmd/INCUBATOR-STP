@@ -1,0 +1,176 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Article ───────────────────────────────────────────────────────────────
+
+model Article {
+  id        Int      @id @default(autoincrement())
+  title     String
+  category  String
+  content   String   @db.Text
+  author    String
+  date      DateTime
+  image     String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Program ───────────────────────────────────────────────────────────────
+
+model Program {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String   @db.Text
+  category    String
+  duration    String
+  benefit     String   
+  features    String   
+  image       String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Event ─────────────────────────────────────────────────────────────────
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  name        String
+  category    String
+  date        DateTime
+  location    String
+  participant String
+  image       String
+  description String
+  article     String   @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Mentor ────────────────────────────────────────────────────────────────
+
+model Mentor {
+  id       Int    @id @default(autoincrement())
+  name     String
+  position String
+  photo    String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Team ──────────────────────────────────────────────────────────────────
+
+model Team {
+  id       Int    @id @default(autoincrement())
+  name     String
+  position String
+  photo    String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Partner ───────────────────────────────────────────────────────────────
+
+model Partner {
+  id   Int    @id @default(autoincrement())
+  name String
+  logo String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── ProductCategory ───────────────────────────────────────────────────────
+
+model ProductCategory {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── TenantCategory ────────────────────────────────────────────────────────
+
+model TenantCategory {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  tenants Tenant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Tenant ────────────────────────────────────────────────────────────────
+
+model Tenant {
+  id          Int     @id @default(autoincrement())
+  name        String
+  founder     String
+  email       String
+  phone       String
+  address     String
+  description String  @db.Text
+  testimonial String?
+  logo        String
+
+  categoryId Int
+  category   TenantCategory @relation(fields: [categoryId], references: [id])
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Product ───────────────────────────────────────────────────────────────
+
+model Product {
+  id          Int    @id @default(autoincrement())
+  name        String
+  description String @db.Text
+  image       String
+
+  categoryId Int
+  category   ProductCategory @relation(fields: [categoryId], references: [id])
+  
+  tenantId Int
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  email     String   @unique
+  password  String
+  role      Role     @default(client)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  admin
+  client
+}
