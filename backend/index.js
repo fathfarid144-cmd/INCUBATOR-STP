@@ -29,6 +29,7 @@ app.use("/api/tenants",            require("./routes/tenant.route"));
 app.use("/api/products",           require("./routes/product.route"));
 app.use("/api/product-categories", require("./routes/productCategory.route"));
 app.use("/api/tenant-categories",  require("./routes/tenantCategory.route"));
+app.use("/api/community",          require("./routes/community.route"));
 
 // ── 404 Handler ─────────────────────────────────────────────────────────────
 app.use((req, res) => {

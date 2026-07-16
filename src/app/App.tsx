@@ -2,6 +2,7 @@ import image_OIP from '@/assets/logos/OIP.jpg';
 import { useState, useEffect, useRef } from 'react';
 import AdminDashboard from './AdminDashboard';
 import UserDashboard from './UserDashboard';
+import { loginUser, registerUser, getMe, fetchArticles, fetchEvents, fetchMentors, fetchTeams, fetchPartners, fetchTenants, fetchProducts, fetchCommunity } from './api';
 import { motion, useScroll, AnimatePresence } from 'motion/react';
 import {
   Rocket, Users, TrendingUp, Target, Lightbulb, Network, Calendar, ArrowRight, Star,
@@ -309,9 +310,6 @@ const ALL_PRODUCTS = [
   },
 ];
 
-const MOCK_ADMINS = [
-  { email: 'adminibt@gmail.com', password: 'ibtkeren26', name: 'Administrator IBT' },
-];
 
 
 export default function App() {
@@ -351,10 +349,9 @@ export default function App() {
     instagram: '', linkedinBusiness: '', businessDesc: '',
     logoUploaded: false, proposalUploaded: false, pitchDeckUploaded: false, nibUploaded: false, npwpUploaded: false,
   });
-  const [registeredAccounts, setRegisteredAccounts] = useState<Array<{
-    fullName: string; email: string; whatsapp: string; userType: string; password: string; registrationDate: string;
-  }>>([]);
   const [registerError, setRegisterError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [registerLoading, setRegisterLoading] = useState(false);
   const [registerSuccess, setRegisterSuccess] = useState<{ name: string; email: string } | null>(null);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<{show: boolean; id: string | null; label: string}>({show: false, id: null, label: ''});
@@ -365,12 +362,33 @@ export default function App() {
   const [registrations, setRegistrations] = useState<any[]>([]);
   const { scrollYProgress } = useScroll();
 
+  // ── Dynamic data from API ──
+  const [apiArticles, setApiArticles] = useState<any[]>([]);
+  const [apiEvents, setApiEvents] = useState<any[]>([]);
+  const [apiMentors, setApiMentors] = useState<any[]>([]);
+  const [apiTeams, setApiTeams] = useState<any[]>([]);
+  const [apiPartners, setApiPartners] = useState<any[]>([]);
+  const [apiTenants, setApiTenants] = useState<any[]>([]);
+  const [apiProducts, setApiProducts] = useState<any[]>([]);
+  const [apiCommunity, setApiCommunity] = useState<any[]>([]);
+
   const handleTenantLogoClick = (tenantName: string, fallbackUrl: string) => {
-    const foundProduct = ALL_PRODUCTS.find(p => p.tenantName === tenantName);
+    const productsToSearch = apiProducts.length > 0
+      ? apiProducts.map((p: any) => ({
+          image: p.image?.startsWith('http') ? p.image : `/${p.image}`,
+          name: p.name,
+          tenantName: p.tenant?.name || p.tenantName || p.name,
+          tenantType: p.tenant?.category?.name || p.tenantType || 'UMKM',
+          bidangUsaha: p.category?.name || p.bidangUsaha || 'Lainnya',
+          description: p.description || '',
+          location: p.location || 'Surakarta',
+        }))
+      : ALL_PRODUCTS;
+    const foundProduct = productsToSearch.find(p => p.tenantName === tenantName);
     if (foundProduct) {
       setSelectedProduct({
         ...foundProduct,
-        website: fallbackUrl // Fallback for the website button inside the modal
+        website: fallbackUrl
       });
     } else {
       window.open(fallbackUrl, '_blank');
@@ -417,6 +435,39 @@ export default function App() {
       window.scrollTo(0, 0);
     }
   };
+
+  // ── Auto-login: check JWT token on mount ──
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      getMe()
+        .then((user) => {
+          setUserData({
+            name: user.nama,
+            email: user.email,
+            phone: '',
+            registrationDate: new Date(user.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+          });
+          setIsLoggedIn(true);
+          setUserRole(user.role === 'admin' ? 'admin' : 'user');
+        })
+        .catch(() => {
+          localStorage.removeItem('token');
+        });
+    }
+  }, []);
+
+  // ── Fetch all public data from API ──
+  useEffect(() => {
+    fetchArticles().then(r => { if (r.data.length) setApiArticles(r.data); }).catch(() => {});
+    fetchEvents().then(r => { if (r.data.length) setApiEvents(r.data); }).catch(() => {});
+    fetchMentors().then(r => { if (r.data.length) setApiMentors(r.data); }).catch(() => {});
+    fetchTeams().then(r => { if (r.data.length) setApiTeams(r.data); }).catch(() => {});
+    fetchPartners().then(r => { if (r.data.length) setApiPartners(r.data); }).catch(() => {});
+    fetchTenants().then(r => { if (r.data.length) setApiTenants(r.data); }).catch(() => {});
+    fetchProducts().then(r => { if (r.data.length) setApiProducts(r.data); }).catch(() => {});
+    fetchCommunity().then(r => { if (r.data.length) setApiCommunity(r.data); }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -1595,59 +1646,46 @@ export default function App() {
 
                   <form
                     className="space-y-5"
-                    onSubmit={(e) => {
+                    onSubmit={async (e) => {
                       e.preventDefault();
                       const formData = new FormData(e.currentTarget);
                       const emailVal = (formData.get('email') as string).trim().toLowerCase();
                       const passwordVal = formData.get('password') as string;
                       setLoginError('');
+                      if (!emailVal || !passwordVal) return;
+                      setLoginLoading(true);
 
-                      const adminMatch = MOCK_ADMINS.find(
-                        a => a.email.toLowerCase() === emailVal && a.password === passwordVal
-                      );
+                      try {
+                        const { token, user } = await loginUser(emailVal, passwordVal);
+                        localStorage.setItem('token', token);
 
-                      if (adminMatch) {
                         setUserData({
-                          name: adminMatch.name,
-                          email: adminMatch.email,
+                          name: user.nama,
+                          email: user.email,
                           phone: '',
                           registrationDate: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
                         });
-                        setUserRole('admin');
-                        setIsLoggedIn(true);
-                        setShowLoginModal(false);
-                        setCurrentView('admin-dashboard' as any);
-                        setAdminTab('dashboard');
-                        window.scrollTo(0, 0);
-                      } else {
-                        // Check registered accounts
-                        const regMatch = registeredAccounts.find(
-                          a => a.email.toLowerCase() === emailVal && a.password === passwordVal
-                        );
-                        if (regMatch) {
-                          setUserData({
-                            name: regMatch.fullName,
-                            email: regMatch.email,
-                            phone: regMatch.whatsapp,
-                            registrationDate: regMatch.registrationDate,
-                          });
-                          setProfileForm(p => ({
-                            ...p,
-                            fullName: regMatch.fullName,
-                            email: regMatch.email,
-                            whatsapp: regMatch.whatsapp,
-                            userType: regMatch.userType,
-                          }));
+
+                        if (user.role === 'admin') {
+                          setUserRole('admin');
+                          setIsLoggedIn(true);
+                          setShowLoginModal(false);
+                          setCurrentView('admin-dashboard' as any);
+                          setAdminTab('dashboard');
+                        } else {
+                          setProfileForm(p => ({ ...p, fullName: user.nama, email: user.email }));
                           setUserRole('user');
                           setIsLoggedIn(true);
                           setShowLoginModal(false);
                           setLoginError('');
                           setCurrentView('dashboard');
                           setDashboardTab('dashboard');
-                          window.scrollTo(0, 0);
-                        } else if (emailVal && passwordVal) {
-                          setLoginError('Email atau password yang Anda masukkan salah.');
                         }
+                        window.scrollTo(0, 0);
+                      } catch (err: any) {
+                        setLoginError(err.message || 'Email atau password yang Anda masukkan salah.');
+                      } finally {
+                        setLoginLoading(false);
                       }
                     }}
                   >
@@ -1840,7 +1878,7 @@ export default function App() {
 
                   <form
                     className="space-y-4"
-                    onSubmit={(e) => {
+                    onSubmit={async (e) => {
                       e.preventDefault();
                       setRegisterError('');
                       const fd = new FormData(e.currentTarget);
@@ -1862,20 +1900,16 @@ export default function App() {
                         setRegisterError('Konfirmasi password tidak sesuai.');
                         return;
                       }
-                      // Check duplicate email (case-insensitive), also block admin email
-                      const adminEmails = MOCK_ADMINS.map(a => a.email.toLowerCase());
-                      const alreadyExists = adminEmails.includes(email) || registeredAccounts.some(a => a.email.toLowerCase() === email);
-                      if (alreadyExists) {
-                        setRegisterError('Email ini sudah terdaftar. Silakan gunakan email lain atau masuk dengan akun yang ada.');
-                        return;
-                      }
 
-                      const newAccount = {
-                        fullName, email, whatsapp, userType, password,
-                        registrationDate: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-                      };
-                      setRegisteredAccounts(prev => [...prev, newAccount]);
-                      setRegisterSuccess({ name: fullName, email });
+                      setRegisterLoading(true);
+                      try {
+                        await registerUser(fullName, email, password);
+                        setRegisterSuccess({ name: fullName, email });
+                      } catch (err: any) {
+                        setRegisterError(err.message || 'Registrasi gagal. Silakan coba lagi.');
+                      } finally {
+                        setRegisterLoading(false);
+                      }
                     }}
                   >
                     {/* Nama Lengkap */}
@@ -2738,104 +2772,30 @@ export default function App() {
           </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              {
-                image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=600&fit=crop",
-                title: "Demo Day 2026",
-                date: "15 Juni 2026",
-                location: "Solo Technopark",
-                description: "Acara pitching startup ke 100+ investor dan corporate partners untuk mencari funding dan partnership",
-                attendees: "150+"
-              },
-              {
-                image: startupBootcampImage,
-                title: "Startup Bootcamp",
-                date: "1-3 Juli 2026",
-                location: "Solo Technopark",
-                description: "Workshop intensif 3 hari tentang product development, marketing, dan fundraising",
-                attendees: "80+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop",
-                title: "Founder Meetup",
-                date: "20 Juni 2026",
-                location: "Solo Technopark",
-                description: "Networking session bulanan dengan fellow founders untuk sharing pengalaman dan kolaborasi",
-                attendees: "60+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=800&h=600&fit=crop",
-                title: "Workshop Digital Marketing",
-                date: "25 Juni 2026",
-                location: "Solo Technopark",
-                description: "Pelatihan intensif digital marketing untuk startup: SEO, social media, dan content strategy",
-                attendees: "50+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&h=600&fit=crop",
-                title: "Tech Talk: AI & Automation",
-                date: "5 Juli 2026",
-                location: "Online & Hybrid",
-                description: "Webinar series tentang implementasi AI dan automation untuk efisiensi bisnis startup",
-                attendees: "100+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&h=600&fit=crop",
-                title: "Business Model Canvas Workshop",
-                date: "10 Juli 2026",
-                location: "Solo Technopark",
-                description: "Workshop hands-on untuk merancang dan validasi business model canvas startup Anda",
-                attendees: "40+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=800&h=600&fit=crop",
-                title: "Investor Speed Dating",
-                date: "18 Juli 2026",
-                location: "Solo Technopark",
-                description: "Kesempatan bertemu langsung dengan 20+ angel investors dalam format speed dating",
-                attendees: "30+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=800&h=600&fit=crop",
-                title: "Product Development Masterclass",
-                date: "25 Juli 2026",
-                location: "Solo Technopark",
-                description: "Masterclass dari product expert tentang cara membangun produk yang disukai user",
-                attendees: "70+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&h=600&fit=crop",
-                title: "Financial Management for Startup",
-                date: "2 Agustus 2026",
-                location: "Solo Technopark",
-                description: "Workshop keuangan untuk founder: budgeting, cash flow, dan financial planning",
-                attendees: "45+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1558403194-611308249627?w=800&h=600&fit=crop",
-                title: "Legal Clinic Startup",
-                date: "8 Agustus 2026",
-                location: "Solo Technopark",
-                description: "Konsultasi gratis legal untuk startup: pendirian PT, HAKI, dan perjanjian bisnis",
-                attendees: "35+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&h=600&fit=crop",
-                title: "Cyber Security for Business",
-                date: "15 Agustus 2026",
-                location: "Solo Technopark",
-                description: "Workshop cyber security: cara melindungi data dan sistem bisnis dari ancaman",
-                attendees: "55+"
-              },
-              {
-                image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&h=600&fit=crop",
-                title: "Coworking Day",
-                date: "Setiap Hari Kerja",
-                location: "Solo Technopark",
-                description: "Akses workspace gratis untuk startup alumni inkubasi dengan fasilitas lengkap",
-                attendees: "Open"
-              }
-            ].map((event, index) => (
+            {(apiEvents.length > 0
+              ? apiEvents.map((e: any) => ({
+                  image: e.image?.startsWith('http') ? e.image : `/${e.image}`,
+                  title: e.name || e.title,
+                  date: e.date || new Date(e.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+                  location: e.location || 'Solo Technopark',
+                  description: e.description || '',
+                  attendees: e.participant ? `${e.participant}+` : '50+',
+                }))
+              : [
+                  { image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=600&fit=crop", title: "Demo Day 2026", date: "15 Juni 2026", location: "Solo Technopark", description: "Acara pitching startup ke 100+ investor dan corporate partners untuk mencari funding dan partnership", attendees: "150+" },
+                  { image: startupBootcampImage, title: "Startup Bootcamp", date: "1-3 Juli 2026", location: "Solo Technopark", description: "Workshop intensif 3 hari tentang product development, marketing, dan fundraising", attendees: "80+" },
+                  { image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop", title: "Founder Meetup", date: "20 Juni 2026", location: "Solo Technopark", description: "Networking session bulanan dengan fellow founders untuk sharing pengalaman dan kolaborasi", attendees: "60+" },
+                  { image: "https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=800&h=600&fit=crop", title: "Workshop Digital Marketing", date: "25 Juni 2026", location: "Solo Technopark", description: "Pelatihan intensif digital marketing untuk startup: SEO, social media, dan content strategy", attendees: "50+" },
+                  { image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&h=600&fit=crop", title: "Tech Talk: AI & Automation", date: "5 Juli 2026", location: "Online & Hybrid", description: "Webinar series tentang implementasi AI dan automation untuk efisiensi bisnis startup", attendees: "100+" },
+                  { image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&h=600&fit=crop", title: "Business Model Canvas Workshop", date: "10 Juli 2026", location: "Solo Technopark", description: "Workshop hands-on untuk merancang dan validasi business model canvas startup Anda", attendees: "40+" },
+                  { image: "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=800&h=600&fit=crop", title: "Investor Speed Dating", date: "18 Juli 2026", location: "Solo Technopark", description: "Kesempatan bertemu langsung dengan 20+ angel investors dalam format speed dating", attendees: "30+" },
+                  { image: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=800&h=600&fit=crop", title: "Product Development Masterclass", date: "25 Juli 2026", location: "Solo Technopark", description: "Masterclass dari product expert tentang cara membangun produk yang disukai user", attendees: "70+" },
+                  { image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&h=600&fit=crop", title: "Financial Management for Startup", date: "2 Agustus 2026", location: "Solo Technopark", description: "Workshop keuangan untuk founder: budgeting, cash flow, dan financial planning", attendees: "45+" },
+                  { image: "https://images.unsplash.com/photo-1558403194-611308249627?w=800&h=600&fit=crop", title: "Legal Clinic Startup", date: "8 Agustus 2026", location: "Solo Technopark", description: "Konsultasi gratis legal untuk startup: pendirian PT, HAKI, dan perjanjian bisnis", attendees: "35+" },
+                  { image: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&h=600&fit=crop", title: "Cyber Security for Business", date: "15 Agustus 2026", location: "Solo Technopark", description: "Workshop cyber security: cara melindungi data dan sistem bisnis dari ancaman", attendees: "55+" },
+                  { image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&h=600&fit=crop", title: "Coworking Day", date: "Setiap Hari Kerja", location: "Solo Technopark", description: "Akses workspace gratis untuk startup alumni inkubasi dengan fasilitas lengkap", attendees: "Open" },
+                ]
+            ).map((event, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 30 }}
@@ -2901,23 +2861,18 @@ export default function App() {
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8 lg:gap-12 mb-20">
-            {[
-              {
-                name: "Yohannes Widya Santoso",
-                role: "Mentor Solocom",
-                image: mentorYohannes
-              },
-              {
-                name: "Soekma Agus Sulistyo",
-                role: "Mentor Solocom",
-                image: mentorSoekma
-              },
-              {
-                name: "Muhammad Said",
-                role: "Mentor Solocom",
-                image: mentorMuhammad
-              }
-            ].map((mentor, index) => (
+            {(apiMentors.length > 0
+              ? apiMentors.map((m: any) => ({
+                  name: m.name,
+                  role: m.position || 'Mentor',
+                  image: m.photo?.startsWith('http') ? m.photo : `/${m.photo}`,
+                }))
+              : [
+                  { name: "Yohannes Widya Santoso", role: "Mentor Solocom", image: mentorYohannes },
+                  { name: "Soekma Agus Sulistyo", role: "Mentor Solocom", image: mentorSoekma },
+                  { name: "Muhammad Said", role: "Mentor Solocom", image: mentorMuhammad }
+                ]
+            ).map((mentor, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -3021,16 +2976,22 @@ export default function App() {
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12 items-center">
-            {[
-              { logo: logoBRIN, alt: "BRIN" },
-              { logo: logoKEMENKOPUKM, alt: "KEMENKOPUKM" },
-              { logo: logoKemenperin, alt: "Kementerian Perindustrian" },
-              { logo: logoSetneg, alt: "Kementerian Sekretariat Negara" },
-              { logo: logoKOMINFO, alt: "KOMINFO" },
-              { logo: logoRISTEKDIKTI, alt: "RISTEKDIKTI" },
-              { logo: logoUniversitas, alt: "Universitas Partner" },
-              { logo: logoASTPi, alt: "ASTPI" }
-            ].map((partner, index) => (
+            {(apiPartners.length > 0
+              ? apiPartners.map((p: any) => ({
+                  logo: p.logo?.startsWith('http') ? p.logo : `/${p.logo}`,
+                  alt: p.name,
+                }))
+              : [
+                  { logo: logoBRIN, alt: "BRIN" },
+                  { logo: logoKEMENKOPUKM, alt: "KEMENKOPUKM" },
+                  { logo: logoKemenperin, alt: "Kementerian Perindustrian" },
+                  { logo: logoSetneg, alt: "Kementerian Sekretariat Negara" },
+                  { logo: logoKOMINFO, alt: "KOMINFO" },
+                  { logo: logoRISTEKDIKTI, alt: "RISTEKDIKTI" },
+                  { logo: logoUniversitas, alt: "Universitas Partner" },
+                  { logo: logoASTPi, alt: "ASTPI" },
+                ]
+            ).map((partner, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -3061,11 +3022,19 @@ export default function App() {
               </p>
 
               <div className="flex flex-wrap justify-center gap-8 mb-10 max-w-3xl mx-auto">
-                {[
-                  { logo: logoKedaiMondi, alt: "Kedai Mondi", tenantName: "Kedai Mondi", websiteUrl: "https://solotechnopark.id/tenant/kedai-mondi" },
-                  { logo: logoKonconeNganti, alt: "Koncone Ngemil", tenantName: "Koncone Ngemil", websiteUrl: "https://konconengemil.com/" },
-                  { logo: logoWedangBarokah, alt: "Wedang Empon-Empon Barokah", tenantName: "Wedang Barokah", websiteUrl: "https://solotechnopark.id/tenant/wedang-barokah" }
-                ].map((tenant, index) => (
+                {(apiTenants.length > 0
+                  ? apiTenants.map((t: any) => ({
+                      logo: t.logo?.startsWith('http') ? t.logo : `/${t.logo}`,
+                      alt: t.name,
+                      tenantName: t.name,
+                      websiteUrl: t.website || '#',
+                    }))
+                  : [
+                      { logo: logoKedaiMondi, alt: "Kedai Mondi", tenantName: "Kedai Mondi", websiteUrl: "https://solotechnopark.id/tenant/kedai-mondi" },
+                      { logo: logoKonconeNganti, alt: "Koncone Ngemil", tenantName: "Koncone Ngemil", websiteUrl: "https://konconengemil.com/" },
+                      { logo: logoWedangBarokah, alt: "Wedang Empon-Empon Barokah", tenantName: "Wedang Barokah", websiteUrl: "https://solotechnopark.id/tenant/wedang-barokah" },
+                    ]
+                ).map((tenant, index) => (
                   <motion.div
                     key={index}
                     onClick={() => handleTenantLogoClick(tenant.tenantName, tenant.websiteUrl)}
@@ -3169,7 +3138,17 @@ export default function App() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {(() => {
-              const allProducts = ALL_PRODUCTS;
+              const allProducts = apiProducts.length > 0
+                ? apiProducts.map((p: any) => ({
+                    image: p.image?.startsWith('http') ? p.image : `/${p.image}`,
+                    name: p.name,
+                    tenantName: p.tenant?.name || p.tenantName || p.name,
+                    tenantType: p.tenant?.category?.name || p.tenantType || 'UMKM',
+                    bidangUsaha: p.category?.name || p.bidangUsaha || 'Lainnya',
+                    description: p.description || '',
+                    location: p.location || 'Surakarta',
+                  }))
+                : ALL_PRODUCTS;
 
               const filteredProducts = allProducts.filter((p) => {
                 const q = productSearchQuery.toLowerCase();
@@ -3298,32 +3277,21 @@ export default function App() {
 
           {/* Community Activities */}
           <div className="grid md:grid-cols-2 gap-8">
-            {[
-              {
-                image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&h=600&fit=crop",
-                title: "Komunitas UMKM berkembang",
-                description: "Komunitas yang menjadi wadah bagi pelaku UMKM untuk belajar, berjejaring, dan mengembangkan usaha melalui kolaborasi, inovasi, serta meningkatkan kompetensi bisnis",
-                features: ["24/7 akses", "Jejaring bisnis", "Pengalaman"]
-              },
-              {
-                image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&h=600&fit=crop",
-                title: "Inovate Solo Hub",
-                description: "Komunitas yang berfokus pada pengembangan inovasi, teknologi, dan kewirausahaan melalui kolaborasi antara start up, pelaku bisnis, UMKM, akademisi, dan industri",
-                features: ["24/7 access", "Kemajuan bisnis", "Relasi", "Sharing pengalaman"]
-              },
-              {
-                image: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=800&h=600&fit=crop",
-                title: "NextGen Solo Community",
-                description: "Komunitas yang mendukung pengembangan start up, pelaku UMKM, dan wirausaha muda melalui kolaborasi, inovasi, serta peningkatan kapasitas bisnis",
-                features: ["24/7 akses", "Sinergi", "Jejaring bisnis"]
-              },
-              {
-                image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&h=600&fit=crop",
-                title: "Solo Creative City Network Community",
-                description: "Jejaring komunitas ekonomi kreatif di Kota Surakarta yang berfokus pada pengembangan inovasi, kolaborasi, dan kewirausahaan melalui sinergi antara komunitas pelaku usaha.",
-                features: ["24/7 akses", "Jejaring bisnis", "Peluang bisnis", "Produktivitas"]
-              }
-            ].map((community, index) => (
+            {(apiCommunity.length > 0
+              ? apiCommunity.map((c: any) => ({
+                  image: c.image?.startsWith('http') ? c.image : `/${c.image}`,
+                  title: c.title,
+                  description: c.description || '',
+                  features: ['Komunitas', 'Jejaring bisnis'],
+                  linkUrl: c.linkUrl || '#',
+                }))
+              : [
+                  { image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&h=600&fit=crop", title: "Komunitas UMKM berkembang", description: "Komunitas yang menjadi wadah bagi pelaku UMKM untuk belajar, berjejaring, dan mengembangkan usaha melalui kolaborasi, inovasi, serta meningkatkan kompetensi bisnis", features: ["24/7 akses", "Jejaring bisnis", "Pengalaman"] },
+                  { image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&h=600&fit=crop", title: "Inovate Solo Hub", description: "Komunitas yang berfokus pada pengembangan inovasi, teknologi, dan kewirausahaan melalui kolaborasi antara start up, pelaku bisnis, UMKM, akademisi, dan industri", features: ["24/7 access", "Kemajuan bisnis", "Relasi", "Sharing pengalaman"] },
+                  { image: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=800&h=600&fit=crop", title: "NextGen Solo Community", description: "Komunitas yang mendukung pengembangan start up, pelaku UMKM, dan wirausaha muda melalui kolaborasi, inovasi, serta peningkatan kapasitas bisnis", features: ["24/7 akses", "Sinergi", "Jejaring bisnis"] },
+                  { image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&h=600&fit=crop", title: "Solo Creative City Network Community", description: "Jejaring komunitas ekonomi kreatif di Kota Surakarta yang berfokus pada pengembangan inovasi, kolaborasi, dan kewirausahaan melalui sinergi antara komunitas pelaku usaha.", features: ["24/7 akses", "Jejaring bisnis", "Peluang bisnis", "Produktivitas"] },
+                ]
+            ).map((community, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 30 }}
@@ -3383,7 +3351,21 @@ export default function App() {
           </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10">
-            {(showAllArticles ? allArticles : allArticles.slice(0, 3)).map((article, index) => (
+            {(() => {
+              const articlesData = apiArticles.length > 0
+                ? apiArticles.map((a: any) => ({
+                    image: a.image?.startsWith('http') ? a.image : `/${a.image}`,
+                    category: a.category || 'Artikel',
+                    title: a.title,
+                    excerpt: a.excerpt || a.description || '',
+                    author: a.author || 'Admin',
+                    date: a.date || new Date(a.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+                    readTime: a.readTime || '5 min',
+                    views: a.views || '0',
+                    content: a.content || a.description || '',
+                  }))
+                : allArticles;
+              return (showAllArticles ? articlesData : articlesData.slice(0, 3)).map((article, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 30 }}
@@ -3429,7 +3411,8 @@ export default function App() {
                   </div>
                 </div>
               </motion.div>
-            ))}
+            ));
+            })()}
           </div>
 
           {!showAllArticles && (
@@ -4014,6 +3997,7 @@ export default function App() {
             >
               <button
                 onClick={() => {
+                  localStorage.removeItem('token');
                   setIsLoggedIn(false);
                   setUserRole(null);
                   setUserData(null);
@@ -4291,7 +4275,7 @@ export default function App() {
               <p className="text-[#64748b] text-sm text-center mb-6">Anda akan keluar dari sesi ini. Pastikan semua perubahan sudah disimpan.</p>
               <div className="flex gap-3">
                 <button onClick={() => setShowLogoutConfirm(false)} className="flex-1 py-2.5 bg-[#f1f5f9] text-[#475569] font-semibold rounded-xl hover:bg-[#e2e8f0] transition-all text-sm">Batal</button>
-                <button onClick={() => { setShowLogoutConfirm(false); setIsLoggedIn(false); setUserRole(null); setUserData(null); setCurrentView('main'); setProfileForm({ fullName: '', email: '', whatsapp: '', userType: '', gender: '', birthDate: '', address: '', city: '', province: '', photoUploaded: false, businessName: '', foundedYear: '', sector: '', stage: '', teamSize: '', website: '', instagram: '', linkedinBusiness: '', businessDesc: '', logoUploaded: false, proposalUploaded: false, pitchDeckUploaded: false, nibUploaded: false, npwpUploaded: false }); }}
+                <button onClick={() => { setShowLogoutConfirm(false); localStorage.removeItem('token'); setIsLoggedIn(false); setUserRole(null); setUserData(null); setCurrentView('main'); setProfileForm({ fullName: '', email: '', whatsapp: '', userType: '', gender: '', birthDate: '', address: '', city: '', province: '', photoUploaded: false, businessName: '', foundedYear: '', sector: '', stage: '', teamSize: '', website: '', instagram: '', linkedinBusiness: '', businessDesc: '', logoUploaded: false, proposalUploaded: false, pitchDeckUploaded: false, nibUploaded: false, npwpUploaded: false }); }}
                   className="flex-1 py-2.5 bg-[#ef4444] text-white font-semibold rounded-xl hover:bg-red-600 transition-all text-sm">Logout</button>
               </div>
             </motion.div>

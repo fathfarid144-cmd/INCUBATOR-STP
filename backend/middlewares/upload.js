@@ -38,4 +38,5 @@ module.exports = {
   uploadPartner: createUpload("partners", [{ name: "logo", maxCount: 1 }]),
   uploadTenant: createUpload("tenants", [{ name: "logo", maxCount: 1 },]),
   uploadProduct: createUpload("products", [{ name: "image", maxCount: 1 }]),
+  uploadCommunity: createUpload("community", [{ name: "image", maxCount: 1 }]),
 };
