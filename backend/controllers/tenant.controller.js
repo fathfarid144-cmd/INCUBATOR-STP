@@ -83,7 +83,7 @@ exports.create = async (req, res) => {
         ...req.body,
         testimonial: req.body.testimonial || null,
         categoryId: Number(req.body.categoryId),
-        logo: req.files.logo[0].path,
+        logo: req.files.logo[0].path.replace(/\\/g, '/'),
       },
       include: { category: true },
     });
@@ -116,7 +116,7 @@ exports.update = async (req, res) => {
 
     if (req.files?.logo?.[0]) {
       deleteFile(existing.logo);
-      data.logo = req.files.logo[0].path;
+      data.logo = req.files.logo[0].path.replace(/\\/g, '/');
     }
 
     const tenant = await prisma.tenant.update({

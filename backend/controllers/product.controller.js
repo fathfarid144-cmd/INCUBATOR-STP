@@ -82,7 +82,7 @@ exports.create = async (req, res) => {
         ...req.body,
         categoryId: Number(req.body.categoryId),
         tenantId: Number(req.body.tenantId),
-        image: req.files.image[0].path,
+        image: req.files.image[0].path.replace(/\\/g, "/"),
       },
       include: { category: true },
     });
@@ -120,7 +120,7 @@ exports.update = async (req, res) => {
 
     if (req.files?.image?.[0]) {
       deleteFile(existing.image);
-      data.image = req.files.image[0].path;
+      data.image = req.files.image[0].path.replace(/\\/g, "/");
     }
 
     const product = await prisma.product.update({ 

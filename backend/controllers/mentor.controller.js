@@ -22,7 +22,7 @@ exports.validateMentor = [
 exports.getAll = async (req, res) => {
   try {
     const mentors = await prisma.mentor.findMany({ orderBy: { name: "asc" } });
-    res.json(mentors);
+    res.json({ data: mentors, total: mentors.length });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -45,7 +45,7 @@ exports.create = async (req, res) => {
 
   try {
     const mentor = await prisma.mentor.create({
-      data: { ...req.body, photo: req.files.photo[0].path },
+      data: { ...req.body, photo: req.files.photo[0].path.replace(/\\/g, "/") },
     });
     res.status(201).json(mentor);
   } catch (err) {
@@ -64,7 +64,7 @@ exports.update = async (req, res) => {
     const data = { ...req.body };
     if (req.files?.photo?.[0]) {
       deleteFile(existing.photo);
-      data.photo = req.files.photo[0].path;
+      data.photo = req.files.photo[0].path.replace(/\\/g, "/");
     }
 
     const mentor = await prisma.mentor.update({ where: { id: Number(req.params.id) }, data });

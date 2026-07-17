@@ -57,7 +57,7 @@ exports.create = async (req, res) => {
 
   try {
     const event = await prisma.event.create({
-      data: { ...req.body, date: new Date(req.body.date), image: req.files.image[0].path },
+      data: { ...req.body, date: new Date(req.body.date), image: req.files.image[0].path.replace(/\\/g, "/") },
     });
     res.status(201).json(event);
   } catch (err) {
@@ -76,7 +76,7 @@ exports.update = async (req, res) => {
     const data = { ...req.body, date: new Date(req.body.date) };
     if (req.files?.image?.[0]) {
       deleteFile(existing.image);
-      data.image = req.files.image[0].path;
+      data.image = req.files.image[0].path.replace(/\\/g, "/");
     }
 
     const event = await prisma.event.update({ where: { id: Number(req.params.id) }, data });

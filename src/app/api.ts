@@ -132,3 +132,55 @@ export const fetchProducts = () => fetchList<any>("products");
 export const fetchCommunity = () => fetchList<any>("community");
 export const fetchProductCategories = () => fetchList<any>("product-categories");
 export const fetchTenantCategories = () => fetchList<any>("tenant-categories");
+export const fetchPrograms = () => fetchList<any>("programs");
+
+// ── Admin Helpers ──────────────────────────────────────────────────────────
+
+export async function fetchUsers(params?: {
+  search?: string;
+  type?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{ data: any[]; total: number; page: number; limit: number }> {
+  const qs = new URLSearchParams();
+  if (params?.search) qs.set("search", params.search);
+  if (params?.type && params.type !== "Semua") qs.set("type", params.type);
+  if (params?.page) qs.set("page", String(params.page));
+  if (params?.limit) qs.set("limit", String(params.limit));
+
+  const res = await fetch(`${API_BASE}/users?${qs.toString()}`, {
+    headers: { ...getAuthHeaders() },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to fetch users");
+  return data;
+}
+
+export async function deleteUser(id: number | string): Promise<any> {
+  const res = await fetch(`${API_BASE}/users/${id}`, {
+    method: "DELETE",
+    headers: { ...getAuthHeaders() },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to delete user");
+  return data;
+}
+
+export async function fetchStats(): Promise<any> {
+  const res = await fetch(`${API_BASE}/stats`, {
+    headers: { ...getAuthHeaders() },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to fetch stats");
+  return data;
+}
+
+export async function fetchResource(endpoint: string): Promise<{ data: any[]; total: number }> {
+  const res = await fetch(`${API_BASE}/${endpoint}`, {
+    headers: { ...getAuthHeaders() },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || `Failed to fetch ${endpoint}`);
+  return data;
+}
+

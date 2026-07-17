@@ -10,7 +10,7 @@ import {
   Youtube, Menu, X, ChevronRight, Briefcase, GraduationCap, DollarSign, MessageSquare,
   Zap, Globe, Code, Database, Sparkles, Clock, BookOpen, Send, Play, ExternalLink,
   Heart, Share2, Eye, TrendingDown, BarChart3, UserPlus, Shield, Handshake, Box,
-  User, Settings, LogOut, FileText, Bell, Search, Filter, Check, ChevronLeft
+  User, Settings, LogOut, FileText, Bell, Search, Filter, Check, ChevronLeft, ArrowLeft
 } from 'lucide-react';
 
 // Import Partner Logos
@@ -337,7 +337,8 @@ export default function App() {
   const [programTab, setProgramTab] = useState<'inkubasi' | 'pelatihan'>('inkubasi');
   const [showConsultModal, setShowConsultModal] = useState(false);
   const [showRegisterAccountModal, setShowRegisterAccountModal] = useState(false);
-  const [currentView, setCurrentView] = useState<'main' | 'dashboard'>('main');
+  const [currentView, setCurrentView] = useState<'main' | 'dashboard' | 'tenant-directory'>('main');
+  const [selectedTenant, setSelectedTenant] = useState<any>(null);
   const [dashboardTab, setDashboardTab] = useState<string>('profil');
   const [showAuthGateModal, setShowAuthGateModal] = useState(false);
   const [pendingProgram, setPendingProgram] = useState<any>(null);
@@ -459,15 +460,40 @@ export default function App() {
 
   // ── Fetch all public data from API ──
   useEffect(() => {
-    fetchArticles().then(r => { if (r.data.length) setApiArticles(r.data); }).catch(() => {});
-    fetchEvents().then(r => { if (r.data.length) setApiEvents(r.data); }).catch(() => {});
-    fetchMentors().then(r => { if (r.data.length) setApiMentors(r.data); }).catch(() => {});
-    fetchTeams().then(r => { if (r.data.length) setApiTeams(r.data); }).catch(() => {});
-    fetchPartners().then(r => { if (r.data.length) setApiPartners(r.data); }).catch(() => {});
-    fetchTenants().then(r => { if (r.data.length) setApiTenants(r.data); }).catch(() => {});
-    fetchProducts().then(r => { if (r.data.length) setApiProducts(r.data); }).catch(() => {});
-    fetchCommunity().then(r => { if (r.data.length) setApiCommunity(r.data); }).catch(() => {});
+    const load = async () => {
+      try {
+        const [articles, events, mentors, teams, partners, tenants, products, community] = await Promise.allSettled([
+          fetch('/api/articles').then(r => r.json()),
+          fetch('/api/events').then(r => r.json()),
+          fetch('/api/mentors').then(r => r.json()),
+          fetch('/api/teams').then(r => r.json()),
+          fetch('/api/partners').then(r => r.json()),
+          fetch('/api/tenants').then(r => r.json()),
+          fetch('/api/products').then(r => r.json()),
+          fetch('/api/community').then(r => r.json()),
+        ]);
+
+        if (articles.status === 'fulfilled' && articles.value?.data?.length) setApiArticles(articles.value.data);
+        if (events.status === 'fulfilled' && events.value?.data?.length) setApiEvents(events.value.data);
+        if (mentors.status === 'fulfilled' && mentors.value?.data?.length) setApiMentors(mentors.value.data);
+        if (teams.status === 'fulfilled' && teams.value?.data?.length) setApiTeams(teams.value.data);
+        if (partners.status === 'fulfilled' && partners.value?.data?.length) setApiPartners(partners.value.data);
+        if (tenants.status === 'fulfilled' && tenants.value?.data?.length) setApiTenants(tenants.value.data);
+        if (products.status === 'fulfilled' && products.value?.data?.length) setApiProducts(products.value.data);
+        if (community.status === 'fulfilled' && community.value?.data?.length) setApiCommunity(community.value.data);
+
+        // Log any failures for debugging
+        [articles, events, mentors, teams, partners, tenants, products, community].forEach((r, i) => {
+          const names = ['articles','events','mentors','teams','partners','tenants','products','community'];
+          if (r.status === 'rejected') console.error(`[API] Failed to fetch ${names[i]}:`, r.reason);
+        });
+      } catch (err) {
+        console.error('[API] Unexpected fetch error:', err);
+      }
+    };
+    load();
   }, []);
+
 
   useEffect(() => {
     const handleScroll = () => {
@@ -886,6 +912,188 @@ export default function App() {
     selectedProgram={selectedProgram} registrations={registrations} setRegistrations={setRegistrations}
   />;
 
+  // ── TENANT DIRECTORY PAGE ──
+  if ((currentView as string) === 'tenant-directory') {
+    const tenants = apiTenants.length > 0 ? apiTenants : [];
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#f8fafc] to-white">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-[#0066cc] to-[#4776E6] py-16 px-6 text-center">
+          <button
+            onClick={() => { setCurrentView('main'); window.scrollTo(0, 0); }}
+            className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-6 text-sm font-medium transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
+          </button>
+          <h1 className="text-4xl lg:text-6xl font-bold text-white mb-4">Profil <span className="text-[#FBD786]">Tenant</span></h1>
+          <p className="text-white/80 text-lg max-w-2xl mx-auto">
+            Startup dan UMKM binaan Solo Techno Incubator yang telah berkembang dan berinovasi
+          </p>
+          <div className="mt-4 inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-2">
+            <span className="text-white font-bold text-lg">{tenants.length}</span>
+            <span className="text-white/80 text-sm">Tenant Terdaftar</span>
+          </div>
+        </div>
+
+        {/* Grid */}
+        <div className="max-w-[1400px] mx-auto px-6 py-12">
+          {tenants.length === 0 ? (
+            <div className="text-center py-24">
+              <div className="w-20 h-20 bg-[#f1f5f9] rounded-full flex items-center justify-center mx-auto mb-6">
+                <Building2 className="w-10 h-10 text-[#94a3b8]" />
+              </div>
+              <h3 className="text-2xl font-bold text-[#1a1a2e] mb-3">Belum ada tenant</h3>
+              <p className="text-[#64748b]">Data tenant akan muncul di sini setelah ditambahkan oleh admin.</p>
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {tenants.map((t: any, index: number) => (
+                <motion.div
+                  key={t.id || index}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.06 }}
+                  whileHover={{ y: -6 }}
+                  onClick={() => setSelectedTenant(t)}
+                  className="group bg-white border-2 border-[#e2e8f0] hover:border-[#0066cc] rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-xl cursor-pointer flex flex-col"
+                >
+                  {/* Logo / image */}
+                  <div className="relative h-48 bg-gradient-to-br from-[#e0f2fe] to-[#f0f9ff] flex items-center justify-center overflow-hidden flex-shrink-0">
+                    {t.logo ? (
+                      <img
+                        src={t.logo.startsWith('http') ? t.logo : `/${t.logo}`}
+                        alt={t.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                      />
+                    ) : (
+                      <Building2 className="w-16 h-16 text-[#0066cc]/30" />
+                    )}
+                    {/* Category badge */}
+                    {t.category?.name && (
+                      <div className="absolute top-3 left-3">
+                        <span className="px-2.5 py-1 bg-[#0066cc] text-white text-xs font-bold rounded-full">
+                          {t.category.name}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Info */}
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="text-lg font-bold text-[#1a1a2e] mb-1 leading-snug">{t.name}</h3>
+                    <p className="text-[#64748b] text-sm mb-3 line-clamp-2 flex-1">{t.description || 'Tenant binaan Solo Techno Incubator'}</p>
+                    <div className="flex items-center gap-2 text-xs text-[#94a3b8] mb-4">
+                      <User className="w-3.5 h-3.5" />
+                      <span>{t.founder || '-'}</span>
+                    </div>
+                    <button className="w-full py-2.5 bg-[#f0f9ff] hover:bg-[#0066cc] text-[#0066cc] hover:text-white border-2 border-[#0066cc]/20 hover:border-[#0066cc] rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 group/btn">
+                      Lihat Detail
+                      <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+                    </button>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Tenant Detail Modal */}
+        <AnimatePresence>
+          {selectedTenant && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+              onClick={() => setSelectedTenant(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-3xl overflow-hidden max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              >
+                {/* Modal header image */}
+                <div className="relative h-64 bg-gradient-to-br from-[#0066cc] to-[#4776E6] flex items-center justify-center">
+                  {selectedTenant.logo ? (
+                    <img
+                      src={selectedTenant.logo.startsWith('http') ? selectedTenant.logo : `/${selectedTenant.logo}`}
+                      alt={selectedTenant.name}
+                      className="w-full h-full object-cover"
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                    />
+                  ) : (
+                    <Building2 className="w-20 h-20 text-white/40" />
+                  )}
+                  <button
+                    onClick={() => setSelectedTenant(null)}
+                    className="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-[#1a1a2e] hover:bg-white transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                  {selectedTenant.category?.name && (
+                    <div className="absolute bottom-4 left-4">
+                      <span className="px-3 py-1 bg-[#0066cc] text-white rounded-full text-xs font-bold">
+                        {selectedTenant.category.name}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Modal body */}
+                <div className="p-8">
+                  <h2 className="text-3xl font-bold text-[#1a1a2e] mb-2">{selectedTenant.name}</h2>
+                  <p className="text-[#64748b] leading-relaxed mb-6">{selectedTenant.description || '-'}</p>
+
+                  <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                    {[
+                      { label: 'Founder', value: selectedTenant.founder, icon: <User className="w-4 h-4" /> },
+                      { label: 'Email', value: selectedTenant.email, icon: <Globe className="w-4 h-4" /> },
+                      { label: 'Telepon', value: selectedTenant.phone, icon: <Phone className="w-4 h-4" /> },
+                      { label: 'Alamat', value: selectedTenant.address, icon: <MapPin className="w-4 h-4" /> },
+                    ].map((item, i) => (
+                      item.value ? (
+                        <div key={i} className="flex items-start gap-3 p-4 bg-[#f8fafc] rounded-2xl">
+                          <div className="w-8 h-8 bg-[#e0f2fe] rounded-lg flex items-center justify-center text-[#0066cc] flex-shrink-0">
+                            {item.icon}
+                          </div>
+                          <div>
+                            <p className="text-xs text-[#94a3b8] font-medium mb-0.5">{item.label}</p>
+                            <p className="text-sm font-semibold text-[#1a1a2e]">{item.value}</p>
+                          </div>
+                        </div>
+                      ) : null
+                    ))}
+                  </div>
+
+                  {selectedTenant.testimonial && (
+                    <div className="p-4 bg-[#fff7ed] border border-[#fed7aa] rounded-2xl mb-6">
+                      <p className="text-sm text-[#92400e] italic">"{selectedTenant.testimonial}"</p>
+                    </div>
+                  )}
+
+                  {selectedTenant.products?.length > 0 && (
+                    <div>
+                      <h4 className="font-bold text-[#1a1a2e] mb-3">Produk ({selectedTenant.products.length})</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedTenant.products.map((p: any, i: number) => (
+                          <span key={i} className="px-3 py-1.5 bg-[#e0f2fe] text-[#0066cc] text-sm font-medium rounded-full">
+                            {p.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white overflow-hidden">
@@ -3055,7 +3263,7 @@ export default function App() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => scrollToSection('contact')}
+                onClick={() => { setCurrentView('tenant-directory' as any); window.scrollTo(0, 0); }}
                 className="px-8 py-3 bg-white text-[#0066cc] font-bold rounded-xl hover:bg-white/90 transition-all shadow-lg"
               >Lihat Selengkapnya</motion.button>
             </motion.div>

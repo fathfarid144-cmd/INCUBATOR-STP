@@ -30,6 +30,9 @@ app.use("/api/products",           require("./routes/product.route"));
 app.use("/api/product-categories", require("./routes/productCategory.route"));
 app.use("/api/tenant-categories",  require("./routes/tenantCategory.route"));
 app.use("/api/community",          require("./routes/community.route"));
+app.use("/api/users",              require("./routes/user.route"));
+app.use("/api/stats",              require("./routes/stats.route"));
+app.use("/api/programs",           require("./routes/program.route"));
 
 // ── 404 Handler ─────────────────────────────────────────────────────────────
 app.use((req, res) => {

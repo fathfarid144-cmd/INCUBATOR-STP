@@ -21,7 +21,7 @@ exports.validatePartner = [
 exports.getAll = async (req, res) => {
   try {
     const partners = await prisma.partner.findMany({ orderBy: { name: "asc" } });
-    res.json(partners);
+    res.json({ data: partners, total: partners.length });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -44,7 +44,7 @@ exports.create = async (req, res) => {
 
   try {
     const partner = await prisma.partner.create({
-      data: { ...req.body, logo: req.files.logo[0].path },
+      data: { ...req.body, logo: req.files.logo[0].path.replace(/\\/g, "/") },
     });
     res.status(201).json(partner);
   } catch (err) {
@@ -63,7 +63,7 @@ exports.update = async (req, res) => {
     const data = { ...req.body };
     if (req.files?.logo?.[0]) {
       deleteFile(existing.logo);
-      data.logo = req.files.logo[0].path;
+      data.logo = req.files.logo[0].path.replace(/\\/g, "/");
     }
 
     const partner = await prisma.partner.update({ where: { id: Number(req.params.id) }, data });

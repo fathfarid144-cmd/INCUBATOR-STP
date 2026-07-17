@@ -22,7 +22,7 @@ exports.validateTeam = [
 exports.getAll = async (req, res) => {
   try {
     const teams = await prisma.team.findMany({ orderBy: { name: "asc" } });
-    res.json(teams);
+    res.json({ data: teams, total: teams.length });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -45,7 +45,7 @@ exports.create = async (req, res) => {
 
   try {
     const team = await prisma.team.create({
-      data: { ...req.body, photo: req.files.photo[0].path },
+      data: { ...req.body, photo: req.files.photo[0].path.replace(/\\/g, "/") },
     });
     res.status(201).json(team);
   } catch (err) {
@@ -64,7 +64,7 @@ exports.update = async (req, res) => {
     const data = { ...req.body };
     if (req.files?.photo?.[0]) {
       deleteFile(existing.photo);
-      data.photo = req.files.photo[0].path;
+      data.photo = req.files.photo[0].path.replace(/\\/g, "/");
     }
 
     const team = await prisma.team.update({ where: { id: Number(req.params.id) }, data });

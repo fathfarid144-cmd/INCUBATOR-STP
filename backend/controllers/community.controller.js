@@ -58,7 +58,7 @@ exports.create = async (req, res) => {
     const item = await prisma.communityInfo.create({
       data: {
         ...req.body,
-        image: req.files.image[0].path,
+        image: req.files.image[0].path.replace(/\\/g, "/"),
       },
     });
     res.status(201).json(item);
@@ -81,7 +81,7 @@ exports.update = async (req, res) => {
 
     if (req.files?.image?.[0]) {
       deleteFile(existing.image);
-      data.image = req.files.image[0].path;
+      data.image = req.files.image[0].path.replace(/\\/g, "/");
     }
 
     const item = await prisma.communityInfo.update({
