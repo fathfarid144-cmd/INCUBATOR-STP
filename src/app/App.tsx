@@ -208,6 +208,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Fashion",
     description: "Batik tulis dan cap khas Solo dengan motif Sekar Jagad menggunakan pewarna alami ramah lingkungan.",
     location: "Surakarta",
+    website: "https://solotechnopark.id",
   },
   {
     image: image_OIP,
@@ -217,6 +218,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Kuliner",
     description: "Serabi dan jajanan tradisional khas Solo dengan resep turun-temurun, tersedia dalam berbagai varian rasa modern.",
     location: "Surakarta",
+    website: "https://solotechnopark.id/tenant/wedang-barokah",
   },
   {
     image: "https://images.unsplash.com/photo-1624588057318-5f1b2eb81012?w=800&h=600&fit=crop",
@@ -226,6 +228,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Kerajinan",
     description: "Perhiasan dan aksesoris perak handmade dari pengrajin Kampung Batik Laweyan dengan teknik ukir tradisional.",
     location: "Surakarta",
+    website: "https://solotechnopark.id",
   },
   {
     image: "https://images.unsplash.com/photo-1688962475803-010f5b756e5a?w=800&h=600&fit=crop",
@@ -235,6 +238,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Kuliner",
     description: "Kedai kopi dan minuman tradisional dengan konsep heritage, menyajikan wedang uwuh dan minuman herbal khas Solo.",
     location: "Surakarta",
+    website: "https://solotechnopark.id/tenant/kedai-mondi",
   },
   {
     image: "https://images.unsplash.com/photo-1741176505800-caaa3a52631a?w=800&h=600&fit=crop",
@@ -244,6 +248,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Fashion",
     description: "Produksi seragam batik dan pakaian tradisional untuk institusi, korporasi, dan acara budaya.",
     location: "Surakarta",
+    website: "https://solotechnopark.id",
   },
   {
     image: "https://images.unsplash.com/photo-1590695443280-ea42f641b98e?w=800&h=600&fit=crop",
@@ -253,6 +258,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Kuliner",
     description: "Oleh-oleh khas Solo berupa bakpia, jenang, dan camilan tradisional berbahan baku lokal pilihan.",
     location: "Surakarta",
+    website: "https://solotechnopark.id",
   },
   {
     image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=800&h=600&fit=crop",
@@ -262,6 +268,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Teknologi Digital",
     description: "Platform SaaS untuk digitalisasi UMKM yang menyediakan sistem kasir (POS), manajemen inventori, pembukuan, serta analitik penjualan secara real-time.",
     location: "Surakarta",
+    website: "https://solotechnopark.id",
   },
   {
     image: "https://images.unsplash.com/photo-1623076189461-f7706b741c04?w=800&h=600&fit=crop",
@@ -271,6 +278,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Teknologi Digital",
     description: "Platform pembelajaran digital yang membantu sekolah, lembaga pelatihan, dan perusahaan mengelola kelas online, ujian, sertifikasi, serta monitoring perkembangan peserta.",
     location: "Surakarta",
+    website: "https://edunexalearningcenter.com/",
   },
   {
     image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=600&fit=crop",
@@ -280,6 +288,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Jasa",
     description: "Jasa desain branding, produksi konten digital, dan strategi pemasaran khusus untuk UMKM dan startup lokal.",
     location: "Surakarta",
+    website: "https://www.solocreativeservices.com/",
   },
   {
     image: "https://images.unsplash.com/photo-1631396326646-c06a935ff3a6?w=800&h=600&fit=crop",
@@ -289,6 +298,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Kerajinan",
     description: "Furnitur dan dekorasi rumah dari kayu jati dan mahoni pilihan dengan sentuhan desain kontemporer khas Solo.",
     location: "Surakarta",
+    website: "https://solotechnopark.id",
   },
   {
     image: "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?w=800&h=600&fit=crop",
@@ -298,6 +308,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Kuliner",
     description: "Spesialis snack emping melinjo khas Indonesia. Terbuat dari biji melinjo pilihan, 100% asli tanpa campuran, diolah dengan bumbu rempah pilihan. Tersedia dalam 4 varian rasa: pedas manis, manis, asin, dan tawar. Tersertifikasi P-IRT & Halal MUI.",
     location: "Surakarta",
+    website: "https://konconengemil.com/",
   },
   {
     image: "https://images.unsplash.com/photo-1674027392887-751d6396b710?w=800&h=600&fit=crop",
@@ -307,6 +318,7 @@ const ALL_PRODUCTS = [
     bidangUsaha: "Teknologi Digital",
     description: "Platform e-commerce produk kerajinan lokal Solo yang menghubungkan pengrajin dengan pembeli nasional dan global.",
     location: "Surakarta",
+    website: "https://solotechnopark.id",
   },
 ];
 
